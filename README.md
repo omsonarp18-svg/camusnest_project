@@ -1,2 +1,2 @@
-# camusnest_project
-prototype of camusnest working of it
+# CampusNest
+Hostel and PG discovery platform for students
