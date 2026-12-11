@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusNest - Student Life Portal</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+
+  <!-- =========================================================================
+       INTERFACE 1: LANDING & DUAL ROLE AUTHENTICATION (STUDENT / HOSTEL OWNER)
+       ========================================================================= -->
+  <div id="interfaceLanding" class="landing-interface">
+    <div class="landing-background-overlay"></div>
+    <div class="landing-container">
+      
+      <div class="landing-header">
+        <div class="welcome-badge">
+          <i class="fa-solid fa-graduation-cap"></i> MET Bhujbal Knowledge City & Adgaon, Nashik
+        </div>
+        <h1 class="main-welcome-title">WELCOME TO <span class="highlight-text">CAMPUSNEST</span></h1>
+        <p class="welcome-subtitle">All the essential information you need for a better student life in one place</p>
+      </div>
+
+      <!-- Role Selector Tabs -->
+      <div class="role-selector-wrap">
+        <button id="btnRoleStudent" class="role-btn active" onclick="switchRole('student')">
+          <i class="fa-solid fa-user-graduate"></i> I am a Student
+        </button>
+        <button id="btnRoleOwner" class="role-btn" onclick="switchRole('owner')">
+          <i class="fa-solid fa-hotel"></i> I am a Hostel / PG Owner
+        </button>
+      </div>
+
+      <!-- Auth Container -->
+      <div class="auth-box-wrapper">
+        
+        <!-- STUDENT SECTION -->
+        <div id="studentAuthSection" class="auth-panel">
+          <div class="panel-header">
+            <h3>Student Access Portal</h3>
+            <p>Register a new account or connect with your existing credentials</p>
+          </div>
+
+          <div class="auth-tabs">
+            <button id="tabSignIn" class="tab-btn active" onclick="switchStudentTab('signin')">Sign In (Register)</button>
+            <button id="tabSignUp" class="tab-btn" onclick="switchStudentTab('signup')">Sign Up (Connect)</button>
+          </div>
+
+          <div id="studentAuthAlert" class="auth-alert hidden"></div>
+
+          <!-- Student Registration Form -->
+          <form id="studentRegForm" onsubmit="handleStudentRegistration(event)">
+            <div class="form-group">
+              <label>Complete Full Name *</label>
+              <div class="input-icon-wrap">
+                <i class="fa-solid fa-user"></i>
+                <input type="text" id="regName" placeholder="e.g. Shubham Balude" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Email ID *</label>
+              <div class="input-icon-wrap">
+                <i class="fa-solid fa-envelope"></i>
+                <input type="email" id="regEmail" placeholder="student@example.com" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Create 6-Digit Password *</label>
+              <div class="input-icon-wrap">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" id="regPass" maxlength="6" placeholder="e.g. 849201" required />
+              </div>
+              <span class="field-hint">Must be at least 6 digits. Continuous patterns (e.g. 123456) or repeating digits (e.g. 111111) are not allowed.</span>
+            </div>
+
+            <div class="form-group">
+              <label>Confirm Password *</label>
+              <div class="input-icon-wrap">
+                <i class="fa-solid fa-shield-check"></i>
+                <input type="password" id="regConfirmPass" maxlength="6" placeholder="Re-enter 6-digit password" required />
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary-action btn-blue">
+              <i class="fa-solid fa-user-plus"></i> Register & Enter CampusNest
+            </button>
+            <p class="switch-helper">Already registered? <a href="javascript:void(0)" onclick="switchStudentTab('signup')">Sign Up & Connect</a></p>
+          </form>
+
+          <!-- Student Login Form -->
+          <form id="studentLoginForm" class="hidden" onsubmit="handleStudentLogin(event)">
+            <div class="form-group">
+              <label>Registered Email ID *</label>
+              <div class="input-icon-wrap">
+                <i class="fa-solid fa-envelope"></i>
+                <input type="email" id="loginEmail" placeholder="student@example.com" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>6-Digit Password *</label>
+              <div class="input-icon-wrap">
+                <i class="fa-solid fa-key"></i>
+                <input type="password" id="loginPass" maxlength="6" placeholder="Enter your 6 digits" required />
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary-action btn-blue">
+              <i class="fa-solid fa-right-to-bracket"></i> Sign Up & Connect
+            </button>
+            <p class="switch-helper">New to CampusNest? <a href="javascript:void(0)" onclick="switchStudentTab('signin')">Create Student Account</a></p>
+          </form>
+
+          <div class="guest-bypass">
+            <button type="button" onclick="enterAsGuest()" class="btn-ghost">
+              <i class="fa-solid fa-compass"></i> Explore Campus Listings as Guest
+            </button>
+          </div>
+        </div>
+
+        <!-- HOSTEL OWNER SECTION (COMPLETE PDF EMBEDDED FORM) -->
+        <div id="ownerAuthSection" class="auth-panel hidden">
+          <div class="panel-header">
+            <h3>Hostel & PG Owner Registration Form</h3>
+            <p>Fill out all fields below to verify and list your property on CampusNest</p>
+          </div>
+
+          <form id="ownerRegistrationNativeForm" onsubmit="handleOwnerFormSubmit(event)">
+            
+            <!-- SECTION 1: BASIC INFORMATION -->
+            <div class="form-section-card">
+              <h4 class="form-section-title"><i class="fa-solid fa-id-card"></i> 1. Basic & Contact Information</h4>
+              
+              <div class="form-group">
+                <label>Owner/Manager Name *</label>
+                <div class="input-icon-wrap">
+                  <i class="fa-solid fa-user-tie"></i>
+                  <input type="text" id="ownerName" placeholder="Your answer" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Primary Contact Number *</label>
+                <div class="input-icon-wrap">
+                  <i class="fa-solid fa-phone"></i>
+                  <input type="tel" id="ownerPhone" placeholder="Your answer" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>WhatsApp Number (if different)</label>
+                <div class="input-icon-wrap">
+                  <i class="fa-brands fa-whatsapp"></i>
+                  <input type="tel" id="ownerWhatsapp" placeholder="Your answer" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Hostel/PG Name *</label>
+                <div class="input-icon-wrap">
+                  <i class="fa-solid fa-hotel"></i>
+                  <input type="text" id="propName" placeholder="Your answer" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Property Type *</label>
+                <div class="radio-options-grid">
+                  <label class="custom-radio"><input type="radio" name="propertyType" value="Hostel" checked /> Hostel</label>
+                  <label class="custom-radio"><input type="radio" name="propertyType" value="PG" /> PG</label>
+                  <label class="custom-radio"><input type="radio" name="propertyType" value="Student Accommodation" /> Student Accommodation</label>
+                  <label class="custom-radio"><input type="radio" name="propertyType" value="Other" /> Other</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Accommodation For *</label>
+                <div class="radio-options-grid">
+                  <label class="custom-radio"><input type="radio" name="accommodationFor" value="Male" checked /> Male</label>
+                  <label class="custom-radio"><input type="radio" name="accommodationFor" value="Female" /> Female</label>
+                  <label class="custom-radio"><input type="radio" name="accommodationFor" value="Both" /> Both</label>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label>Total Number of Rooms in overall Hostel/PG</label>
+                  <input type="number" id="totalRooms" placeholder="Your answer" />
+                </div>
+                <div class="form-group">
+                  <label>Total Capacity (Number of beds) per Room</label>
+                  <input type="number" id="capacityPerRoom" placeholder="Your answer" />
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION 2: LOCATION, ROOMS & PRICING -->
+            <div class="form-section-card">
+              <h4 class="form-section-title"><i class="fa-solid fa-map-location-dot"></i> 2. Location & Pricing Details</h4>
+
+              <div class="form-group">
+                <label>Nearby Landmark *</label>
+                <div class="input-icon-wrap">
+                  <i class="fa-solid fa-location-crosshairs"></i>
+                  <input type="text" id="propLandmark" placeholder="e.g. Near Bhujbal Knowledge City / MET College" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Full Address *</label>
+                <textarea id="propAddress" rows="2" placeholder="Your answer" required></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>Google Maps Location Link *</label>
+                <div class="input-icon-wrap">
+                  <i class="fa-solid fa-link"></i>
+                  <input type="url" id="propMap" placeholder="https://maps.app.goo.gl/..." required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Available Room Types (Select all that apply)</label>
+                <div class="checkbox-options-grid">
+                  <label class="custom-check"><input type="checkbox" name="roomTypeCheck" value="Single" /> Single</label>
+                  <label class="custom-check"><input type="checkbox" name="roomTypeCheck" value="Double" /> Double</label>
+                  <label class="custom-check"><input type="checkbox" name="roomTypeCheck" value="Triple" /> Triple</label>
+                  <label class="custom-check"><input type="checkbox" name="roomTypeCheck" value="4-sharing" checked /> 4-sharing</label>
+                  <label class="custom-check"><input type="checkbox" name="roomTypeCheck" value="5+ sharing" /> 5+ sharing</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Monthly Rent Details (e.g. Single: 5000, Double: 3000) *</label>
+                <input type="text" id="monthlyRentDetails" placeholder="e.g. 6000 or Single: 6500, Double: 5000" required />
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label>Installment Facility</label>
+                  <div class="radio-options-row">
+                    <label class="custom-radio"><input type="radio" name="installment" value="YES" checked /> YES</label>
+                    <label class="custom-radio"><input type="radio" name="installment" value="No" /> No</label>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label>Security Deposit Amount</label>
+                  <input type="text" id="depositAmount" placeholder="Your answer (e.g. 5000)" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Is the Security Deposit Refundable?</label>
+                <div class="radio-options-row">
+                  <label class="custom-radio"><input type="radio" name="depositRefundable" value="Yes" checked /> Yes</label>
+                  <label class="custom-radio"><input type="radio" name="depositRefundable" value="No" /> No</label>
+                  <label class="custom-radio"><input type="radio" name="depositRefundable" value="Partially" /> Partially</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Electricity Charges</label>
+                <div class="radio-options-grid">
+                  <label class="custom-radio"><input type="radio" name="electricityCharges" value="Included in Rent" checked /> Included in Rent</label>
+                  <label class="custom-radio"><input type="radio" name="electricityCharges" value="Separate/Prepaid Meter" /> Separate/Prepaid Meter</label>
+                  <label class="custom-radio"><input type="radio" name="electricityCharges" value="Usage-based" /> Usage-based</label>
+                  <label class="custom-radio"><input type="radio" name="electricityCharges" value="Other" /> Other</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Are there any other charges (Maintenance/Cleaning)?</label>
+                <input type="text" id="otherCharges" placeholder="Your answer" />
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label>Minimum Stay Requirement</label>
+                  <select id="minimumStay">
+                    <option value="None">None</option>
+                    <option value="1 Month">1 Month</option>
+                    <option value="3 Months">3 Months</option>
+                    <option value="6 Months">6 Months</option>
+                    <option value="1 Year" selected>1 Year</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label>Attached Bathroom Availability</label>
+                  <div class="radio-options-grid">
+                    <label class="custom-radio"><input type="radio" name="attachedBathroom" value="All rooms" checked /> All rooms</label>
+                    <label class="custom-radio"><input type="radio" name="attachedBathroom" value="Some rooms" /> Some rooms</label>
+                    <label class="custom-radio"><input type="radio" name="attachedBathroom" value="None" /> None</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION 3: FACILITIES, MESS & HOUSE RULES -->
+            <div class="form-section-card">
+              <h4 class="form-section-title"><i class="fa-solid fa-list-check"></i> 3. Room Facilities & Amenities</h4>
+
+              <div class="form-group">
+                <label>Room Facilities Included (Select all that apply)</label>
+                <div class="checkbox-options-grid">
+                  <label class="custom-check"><input type="checkbox" name="roomFacility" value="Bed" checked /> Bed</label>
+                  <label class="custom-check"><input type="checkbox" name="roomFacility" value="Mattress" checked /> Mattress</label>
+                  <label class="custom-check"><input type="checkbox" name="roomFacility" value="Wardrobe" checked /> Wardrobe</label>
+                  <label class="custom-check"><input type="checkbox" name="roomFacility" value="Study Table" checked /> Study Table</label>
+                  <label class="custom-check"><input type="checkbox" name="roomFacility" value="Chair" checked /> Chair</label>
+                  <label class="custom-check"><input type="checkbox" name="roomFacility" value="Fan" checked /> Fan</label>
+                  <label class="custom-check"><input type="checkbox" name="roomFacility" value="AC" /> AC</label>
+                  <label class="custom-check"><input type="checkbox" name="roomFacility" value="Refrigerator" /> Refrigerator</label>
+                  <label class="custom-check"><input type="checkbox" name="roomFacility" value="Other" /> Other</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Room Cleaning Frequency</label>
+                <div class="radio-options-grid">
+                  <label class="custom-radio"><input type="radio" name="cleaningFreq" value="Daily" checked /> Daily</label>
+                  <label class="custom-radio"><input type="radio" name="cleaningFreq" value="Weekly" /> Weekly</label>
+                  <label class="custom-radio"><input type="radio" name="cleaningFreq" value="Occasionally" /> Occasionally</label>
+                  <label class="custom-radio"><input type="radio" name="cleaningFreq" value="Not provided" /> Not provided</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Select all facilities available</label>
+                <div class="checkbox-options-grid">
+                  <label class="custom-check"><input type="checkbox" name="allFacility" value="Wi-Fi" checked /> Wi-Fi</label>
+                  <label class="custom-check"><input type="checkbox" name="allFacility" value="Hot Water" checked /> Hot Water</label>
+                  <label class="custom-check"><input type="checkbox" name="allFacility" value="Drinking Water" checked /> Drinking Water</label>
+                  <label class="custom-check"><input type="checkbox" name="allFacility" value="Laundry" /> Laundry</label>
+                  <label class="custom-check"><input type="checkbox" name="allFacility" value="Washing Machine" /> Washing Machine</label>
+                  <label class="custom-check"><input type="checkbox" name="allFacility" value="Parking" checked /> Parking</label>
+                  <label class="custom-check"><input type="checkbox" name="allFacility" value="Housekeeping" checked /> Housekeeping</label>
+                  <label class="custom-check"><input type="checkbox" name="allFacility" value="Power Backup" /> Power Backup</label>
+                  <label class="custom-check"><input type="checkbox" name="allFacility" value="Study Area" /> Study Area</label>
+                  <label class="custom-check"><input type="checkbox" name="allFacility" value="Common Room" /> Common Room</label>
+                  <label class="custom-check"><input type="checkbox" name="allFacility" value="Kitchen" /> Kitchen</label>
+                  <label class="custom-check"><input type="checkbox" name="allFacility" value="Refrigerator" /> Refrigerator</label>
+                  <label class="custom-check"><input type="checkbox" name="allFacility" value="Lift" /> Lift</label>
+                  <label class="custom-check"><input type="checkbox" name="allFacility" value="CCTV" checked /> CCTV</label>
+                  <label class="custom-check"><input type="checkbox" name="allFacility" value="Security Guard" checked /> Security Guard</label>
+                  <label class="custom-check"><input type="checkbox" name="allFacility" value="Gym" /> Gym</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Is Mess/Food Service Available?</label>
+                <div class="radio-options-row">
+                  <label class="custom-radio"><input type="radio" name="messAvailable" value="Yes" checked /> Yes</label>
+                  <label class="custom-radio"><input type="radio" name="messAvailable" value="No" /> No</label>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label>Mess Charges (if applicable)</label>
+                  <input type="text" id="messCharges" placeholder="Your answer (e.g. 2500)" />
+                </div>
+                <div class="form-group">
+                  <label>Is food included in rent?</label>
+                  <div class="radio-options-row">
+                    <label class="custom-radio"><input type="radio" name="foodIncludedInRent" value="Yes" checked /> Yes</label>
+                    <label class="custom-radio"><input type="radio" name="foodIncludedInRent" value="No" /> No</label>
+                    <label class="custom-radio"><input type="radio" name="foodIncludedInRent" value="Optional" /> Optional</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Meals Provided</label>
+                <div class="checkbox-options-row">
+                  <label class="custom-check"><input type="checkbox" name="mealsProvided" value="Breakfast" /> Breakfast</label>
+                  <label class="custom-check"><input type="checkbox" name="mealsProvided" value="Lunch" checked /> Lunch</label>
+                  <label class="custom-check"><input type="checkbox" name="mealsProvided" value="Dinner" checked /> Dinner</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Food Type</label>
+                <div class="radio-options-row">
+                  <label class="custom-radio"><input type="radio" name="foodType" value="Vegetarian" checked /> Vegetarian</label>
+                  <label class="custom-radio"><input type="radio" name="foodType" value="Non-Vegetarian" /> Non-Vegetarian</label>
+                  <label class="custom-radio"><input type="radio" name="foodType" value="Both" /> Both</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Nearby Food Options (if no mess)</label>
+                <div class="checkbox-options-grid">
+                  <label class="custom-check"><input type="checkbox" name="nearbyFood" value="Tiffin Service" /> Tiffin Service</label>
+                  <label class="custom-check"><input type="checkbox" name="nearbyFood" value="Restaurant" /> Restaurant</label>
+                  <label class="custom-check"><input type="checkbox" name="nearbyFood" value="Food Delivery Apps" /> Food Delivery Apps</label>
+                  <label class="custom-check"><input type="checkbox" name="nearbyFood" value="Canteen" /> Canteen</label>
+                  <label class="custom-check"><input type="checkbox" name="nearbyFood" value="None" /> None</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Curfew Time</label>
+                <div class="radio-options-grid">
+                  <label class="custom-radio"><input type="radio" name="curfewTime" value="No curfew" /> No curfew</label>
+                  <label class="custom-radio"><input type="radio" name="curfewTime" value="Before 9 PM" checked /> Before 9 PM</label>
+                  <label class="custom-radio"><input type="radio" name="curfewTime" value="9 PM - 10 PM" /> 9 PM - 10 PM</label>
+                  <label class="custom-radio"><input type="radio" name="curfewTime" value="10 PM - 11 PM" /> 10 PM - 11 PM</label>
+                  <label class="custom-radio"><input type="radio" name="curfewTime" value="After 11 PM" /> After 11 PM</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Visitor Policy</label>
+                <div class="radio-options-row">
+                  <label class="custom-radio"><input type="radio" name="visitorPolicy" value="Allowed" checked /> Allowed</label>
+                  <label class="custom-radio"><input type="radio" name="visitorPolicy" value="Specific hours only" /> Specific hours only</label>
+                  <label class="custom-radio"><input type="radio" name="visitorPolicy" value="Not allowed" /> Not allowed</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Smoking/Alcohol/ pets Allowed?</label>
+                <div class="radio-options-row">
+                  <label class="custom-radio"><input type="radio" name="smokingAllowed" value="Yes" /> Yes</label>
+                  <label class="custom-radio"><input type="radio" name="smokingAllowed" value="No" checked /> No</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>CCTV Surveillance</label>
+                <div class="radio-options-row">
+                  <label class="custom-radio"><input type="radio" name="cctvSurveillance" value="Entire Property" checked /> Entire Property</label>
+                  <label class="custom-radio"><input type="radio" name="cctvSurveillance" value="Common Areas only" /> Common Areas only</label>
+                  <label class="custom-radio"><input type="radio" name="cctvSurveillance" value="None" /> None</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Security Guard Availability</label>
+                <div class="radio-options-row">
+                  <label class="custom-radio"><input type="radio" name="securityGuard" value="24x7" checked /> 24x7</label>
+                  <label class="custom-radio"><input type="radio" name="securityGuard" value="Day only" /> Day only</label>
+                  <label class="custom-radio"><input type="radio" name="securityGuard" value="Night only" /> Night only</label>
+                  <label class="custom-radio"><input type="radio" name="securityGuard" value="None" /> None</label>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label>Current Number of Vacant Beds</label>
+                  <input type="number" id="currentVacantBeds" placeholder="Your answer (e.g. 6)" />
+                </div>
+                <div class="form-group">
+                  <label>Available From Date</label>
+                  <input type="date" id="availableFromDate" />
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION 4: FILE UPLOADS (OPENS CAMERA / GALLERY / LAPTOP FILES)[cite: 1] -->
+            <div class="form-section-card upload-section-card">
+              <h4 class="form-section-title"><i class="fa-solid fa-camera"></i> 4. Property Photos & Documents (Opens Gallery / Files)</h4>
+
+              <!-- 1. Front View Photo[cite: 1] -->
+              <div class="form-group upload-box-wrapper">
+                <label class="upload-label">
+                  <i class="fa-solid fa-cloud-arrow-up"></i>
+                  <span>Upload Building/Front View Photo (Required) *</span>
+                  <small class="upload-hint">Upload 1 supported image file. Max 10 MB.</small>
+                </label>
+                <div class="file-upload-control" onclick="document.getElementById('fileFrontView').click()">
+                  <i class="fa-solid fa-image"></i>
+                  <span id="fileFrontViewText">Click to open Gallery / Files (Add file)</span>
+                  <input type="file" id="fileFrontView" accept="image/*" class="native-file-input" onchange="previewUploadFile(this, 'fileFrontViewText', 'frontPreview')" required />
+                </div>
+                <div id="frontPreview" class="upload-preview-box hidden"></div>
+              </div>
+
+              <!-- 2. Room Photos[cite: 1] -->
+              <div class="form-group upload-box-wrapper">
+                <label class="upload-label">
+                  <i class="fa-solid fa-bed"></i>
+                  <span>Upload Room Photos (Required) *</span>
+                  <small class="upload-hint">Upload 1 supported image file. Max 10 MB.</small>
+                </label>
+                <div class="file-upload-control" onclick="document.getElementById('fileRoomPhotos').click()">
+                  <i class="fa-solid fa-images"></i>
+                  <span id="fileRoomPhotosText">Click to open Gallery / Files (Add file)</span>
+                  <input type="file" id="fileRoomPhotos" accept="image/*" class="native-file-input" onchange="previewUploadFile(this, 'fileRoomPhotosText', 'roomPreview')" required />
+                </div>
+                <div id="roomPreview" class="upload-preview-box hidden"></div>
+              </div>
+
+              <!-- 3. Terms & Conditions Document / Photo[cite: 1] -->
+              <div class="form-group upload-box-wrapper">
+                <label class="upload-label">
+                  <i class="fa-solid fa-file-lines"></i>
+                  <span>Hostel Rules, Terms & Regulations (Optional)</span>
+                  <small class="upload-hint">Upload supported file PDF / Image. Max 10 MB.</small>
+                </label>
+                <div class="file-upload-control" onclick="document.getElementById('fileTermsDoc').click()">
+                  <i class="fa-solid fa-file-pdf"></i>
+                  <span id="fileTermsDocText">Click to open Gallery / Files (Add file)</span>
+                  <input type="file" id="fileTermsDoc" accept="image/*,.pdf" class="native-file-input" onchange="previewUploadFile(this, 'fileTermsDocText', 'termsPreview')" />
+                </div>
+                <div id="termsPreview" class="upload-preview-box hidden"></div>
+              </div>
+
+              <!-- 4. Bathroom / Common Area Photos[cite: 1] -->
+              <div class="form-group upload-box-wrapper">
+                <label class="upload-label">
+                  <i class="fa-solid fa-bath"></i>
+                  <span>Upload Bathroom/Common Area Photos (Optional)</span>
+                  <small class="upload-hint">Upload supported file. Max 10 MB.</small>
+                </label>
+                <div class="file-upload-control" onclick="document.getElementById('fileCommonPhotos').click()">
+                  <i class="fa-solid fa-camera-retro"></i>
+                  <span id="fileCommonPhotosText">Click to open Gallery / Files (Add file)</span>
+                  <input type="file" id="fileCommonPhotos" accept="image/*" class="native-file-input" onchange="previewUploadFile(this, 'fileCommonPhotosText', 'commonPreview')" />
+                </div>
+                <div id="commonPreview" class="upload-preview-box hidden"></div>
+              </div>
+            </div>
+
+            <!-- SECTION 5: VERIFICATION & CONFIRMATION[cite: 1] -->
+            <div class="form-section-card">
+              <h4 class="form-section-title"><i class="fa-solid fa-shield-halved"></i> 5. Verification & Authorization</h4>
+
+              <div class="form-group">
+                <label>Can CampusNest contact you for property verification?</label>
+                <div class="radio-options-row">
+                  <label class="custom-radio"><input type="radio" name="contactVerification" value="Yes" checked /> Yes</label>
+                  <label class="custom-radio"><input type="radio" name="contactVerification" value="No" /> No</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Are you authorized to list this property?</label>
+                <div class="radio-options-row">
+                  <label class="custom-radio"><input type="radio" name="authorizedToList" value="Yes" checked /> Yes</label>
+                  <label class="custom-radio"><input type="radio" name="authorizedToList" value="No" /> No</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Confirmation (Required) *</label>
+                <div class="checkbox-options-grid">
+                  <label class="custom-check"><input type="checkbox" id="confirmAccurate" required checked /> I confirm the information provided is accurate.</label>
+                  <label class="custom-check"><input type="checkbox" id="confirmPublish" required checked /> I agree to publish these details and photos on CampusNest.</label>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary-action btn-emerald">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Submit & Publish Property Listing
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =========================================================================
+       INTERFACE 2: CAMPUS DIRECTORY & PLATFORM
+       ========================================================================= -->
+  <div id="interfaceMain" class="main-interface hidden">
+    
+    <!-- Header Navigation Bar -->
+    <header class="app-header">
+      <div class="app-nav-container">
+        
+        <!-- Logo -->
+        <div class="app-brand" onclick="setFilter('all', null)">
+          <i class="fa-solid fa-graduation-cap brand-cap-icon"></i>
+          <span class="brand-title">Campus<span class="brand-nest">Nest</span></span>
+        </div>
+
+        <!-- Navigation Menu Links -->
+        <nav class="app-menu-links">
+          <a href="javascript:void(0)" class="menu-link active" onclick="setFilter('all', this)">
+            <i class="fa-solid fa-house"></i> Home
+          </a>
+          <a href="javascript:void(0)" class="menu-link" onclick="scrollToSection('campusSpotlightSection'); setFilter('all', this)">
+            <i class="fa-solid fa-landmark"></i> College Info
+          </a>
+          <a href="javascript:void(0)" class="menu-link" onclick="setFilter('hostel', this)">
+            <i class="fa-solid fa-hotel"></i> Hostel
+          </a>
+          <a href="javascript:void(0)" class="menu-link" onclick="setFilter('pg', this)">
+            <i class="fa-solid fa-house-chimney-user"></i> PG / Rooms
+          </a>
+          <a href="javascript:void(0)" class="menu-link" onclick="setFilter('mess', this)">
+            <i class="fa-solid fa-utensils"></i> Mess
+          </a>
+          <a href="javascript:void(0)" class="menu-link" onclick="setFilter('stationery', this)">
+            <i class="fa-solid fa-book-open"></i> Study Materials
+          </a>
+          <a href="javascript:void(0)" class="menu-link text-red" onclick="setFilter('medical', this)">
+            <i class="fa-solid fa-phone"></i> Emergency
+          </a>
+        </nav>
+
+        <!-- Right Action Auth Controls -->
+        <div class="app-header-auth">
+          <button class="btn-auth-outline" onclick="goToLandingScreen()">
+            <span id="navLoginText">Login</span>
+          </button>
+          <button class="btn-auth-solid" onclick="goToLandingScreen()">
+            <span id="navRegisterText">Register</span>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Hero Banner Section -->
+    <section class="ref-hero-banner">
+      <div class="ref-hero-container">
+        
+        <div class="ref-hero-left">
+          <span class="ref-sub-greeting">Welcome to</span>
+          <h1 class="ref-hero-main-title">Campus<span class="text-blue">Nest</span></h1>
+          <p class="ref-hero-desc">All the essential information you need for a better student life in one place.</p>
+          
+          <!-- Search Bar -->
+          <div class="ref-search-bar-wrap">
+            <i class="fa-solid fa-magnifying-glass ref-search-icon"></i>
+            <input 
+              type="text" 
+              id="searchInput" 
+              placeholder="Search for hostel, PG, mess, study materials, emergency..." 
+              onkeyup="renderListings()"
+            />
+            <button class="btn-ref-search" onclick="renderListings()">Search</button>
+          </div>
+
+          <!-- Filter Pills -->
+          <div class="ref-pills-row">
+            <button class="ref-pill pill-blue" onclick="setFilter('hostel', null)">
+              <i class="fa-solid fa-hotel"></i> Hostels
+            </button>
+            <button class="ref-pill pill-green" onclick="setFilter('pg', null)">
+              <i class="fa-solid fa-house-chimney-user"></i> PG / Rooms
+            </button>
+            <button class="ref-pill pill-orange" onclick="setFilter('mess', null)">
+              <i class="fa-solid fa-utensils"></i> Mess
+            </button>
+            <button class="ref-pill pill-teal" onclick="setFilter('stationery', null)">
+              <i class="fa-solid fa-book-open"></i> Study Materials
+            </button>
+            <button class="ref-pill pill-red" onclick="setFilter('medical', null)">
+              <i class="fa-solid fa-phone"></i> Emergency
+            </button>
+          </div>
+        </div>
+
+        <div class="ref-hero-right">
+          <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80" alt="Students at College Campus" class="ref-hero-students-img" />
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 5 Feature Cards Grid -->
+    <section class="ref-features-section">
+      <div class="ref-features-grid">
+        
+        <!-- 1. Hostel -->
+        <div class="ref-feature-card" onclick="setFilter('hostel', null)">
+          <div class="feature-icon-box icon-bg-blue">
+            <i class="fa-solid fa-bed text-blue"></i>
+          </div>
+          <h3>Hostel</h3>
+          <p>Find the best hostels near your college.</p>
+          <a href="javascript:void(0)" class="feature-explore-link text-blue">Explore →</a>
+        </div>
+
+        <!-- 2. PG / Rooms -->
+        <div class="ref-feature-card" onclick="setFilter('pg', null)">
+          <div class="feature-icon-box icon-bg-green">
+            <i class="fa-solid fa-house-chimney text-green"></i>
+          </div>
+          <h3>PG / Rooms</h3>
+          <p>Find PGs and rooms that fit your budget.</p>
+          <a href="javascript:void(0)" class="feature-explore-link text-green">Explore →</a>
+        </div>
+
+        <!-- 3. Mess -->
+        <div class="ref-feature-card" onclick="setFilter('mess', null)">
+          <div class="feature-icon-box icon-bg-orange">
+            <i class="fa-solid fa-utensils text-orange"></i>
+          </div>
+          <h3>Mess</h3>
+          <p>Discover mess options with good food.</p>
+          <a href="javascript:void(0)" class="feature-explore-link text-orange">Explore →</a>
+        </div>
+
+        <!-- 4. Study Materials -->
+        <div class="ref-feature-card" onclick="setFilter('stationery', null)">
+          <div class="feature-icon-box icon-bg-teal">
+            <i class="fa-solid fa-book-open text-teal"></i>
+          </div>
+          <h3>Study Materials</h3>
+          <p>Access notes, xerox, books and study resources.</p>
+          <a href="javascript:void(0)" class="feature-explore-link text-teal">Explore →</a>
+        </div>
+
+        <!-- 5. Emergency -->
+        <div class="ref-feature-card" onclick="setFilter('medical', null)">
+          <div class="feature-icon-box icon-bg-red">
+            <i class="fa-solid fa-phone-volume text-red"></i>
+          </div>
+          <h3>Emergency</h3>
+          <p>Police, Ambulance, Fire Brigade & Medical.</p>
+          <a href="javascript:void(0)" class="feature-explore-link text-red">Explore →</a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Clean Bhujbal Knowledge City Spotlight Card (Photo Removed Completely) -->
+    <section class="campus-spotlight-section" id="campusSpotlightSection">
+      <div class="spotlight-card-clean">
+        <div class="spotlight-badge-wrap">
+          <span class="spotlight-tag"><i class="fa-solid fa-leaf"></i> Eco-Friendly Green Campus</span>
+        </div>
+        <h2 class="spotlight-clean-title">Bhujbal Knowledge City (MET League of Colleges)</h2>
+        <p class="spotlight-clean-desc">Located along the Mumbai-Agra Highway in Adgaon, Nashik, the campus features state-of-the-art engineering, pharmacy, and management facilities surrounded by open landscaped lawns, tree-lined avenues, and student recreational hubs.</p>
+        
+        <div class="spotlight-clean-footer">
+          <div class="spotlight-pills">
+            <span><i class="fa-solid fa-building-columns"></i> Engineering, Pharmacy, Management & Polytechnic</span>
+            <span><i class="fa-solid fa-wifi"></i> Wi-Fi Enabled Campus</span>
+            <span><i class="fa-solid fa-location-dot"></i> Adgaon, Nashik - 422 003</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Verified Listings Grid Container -->
+    <main class="main-container">
+      
+      <!-- Section 1: Verified Accommodations -->
+      <section class="content-section" id="hostelsSection">
+        <div class="section-title-wrap">
+          <div>
+            <h3 class="section-title">Verified Accommodations</h3>
+            <p class="section-subtitle">Direct owner-managed hostels and PGs with vacant beds & room amenities</p>
+          </div>
+        </div>
+        <div id="hostelsGrid" class="cards-grid"></div>
+      </section>
+
+      <!-- Section 2: Local Stationery, Xerox & Study Materials -->
+      <section class="content-section" id="servicesSection">
+        <div class="section-title-wrap">
+          <div>
+            <h3 class="section-title">Study Materials, Xerox & Textbook Stores</h3>
+            <p class="section-subtitle">Project black book binding, discounted syllabus books & study supplies</p>
+          </div>
+        </div>
+        <div id="servicesGrid" class="cards-grid"></div>
+      </section>
+
+      <!-- Section 3: Student Food & Mess Options -->
+      <section class="content-section" id="messSection">
+        <div class="section-title-wrap">
+          <div>
+            <h3 class="section-title">Campus Mess & Daily Tiffin Options</h3>
+            <p class="section-subtitle">Fresh homestyle thalis, parcel services, and monthly subscriptions</p>
+          </div>
+        </div>
+        <div id="messGrid" class="cards-grid"></div>
+      </section>
+
+      <!-- Section 4: Emergency Contacts & Medical Support -->
+      <section class="content-section" id="emergencySection">
+        <div class="section-title-wrap border-red">
+          <div>
+            <h3 class="section-title text-red"><i class="fa-solid fa-triangle-exclamation"></i> Emergency & Safety Services</h3>
+            <p class="section-subtitle">Immediate helpline numbers for Police, Ambulance, Fire Brigade, and 24x7 local support</p>
+          </div>
+        </div>
+        <div id="emergencyGrid" class="cards-grid"></div>
+      </section>
+
+      <div id="noResults" class="no-results" style="display: none;">
+        <i class="fa-solid fa-folder-open"></i>
+        <p>No listings match your search criteria. Try a different keyword.</p>
+      </div>
+
+    </main>
+
+    <!-- Detail Information Modal -->
+    <div id="detailModal" class="modal-overlay hidden">
+      <div class="detail-box">
+        <div class="detail-header">
+          <h3 id="modalTitle">Listing Information</h3>
+          <button class="modal-close-icon" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="modalBody" class="detail-content"></div>
+      </div>
+    </div>
+
+    <!-- Clean Portal Footer -->
+    <footer class="app-footer">
+      <p>© 2026 CampusNest • Empowering MET Bhujbal Knowledge City & Adgaon Students</p>
+    </footer>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
